@@ -10,16 +10,16 @@ class ProductsScreen extends StatelessWidget {
   static const String baseUrl = 'http://localhost:8090';
 
   Future<List<dynamic>> fetchProducts() async {
-    final response = await http.get(Uri.parse('$baseUrl/products'));
+    final response = await http.get(Uri.parse('$baseUrl/api/libros'));
 
     if (response.statusCode == 200) {
       final decoded = jsonDecode(response.body);
       if (decoded is List) {
         return decoded;
       }
-      throw Exception('La respuesta no es una lista de productos');
+      throw Exception('La respuesta no es una lista de libros');
     } else {
-      throw Exception('Error al cargar productos: ${response.statusCode}');
+      throw Exception('Error al cargar libros: ${response.statusCode}');
     }
   }
 
@@ -61,16 +61,55 @@ class ProductsScreen extends StatelessWidget {
           return ListView.builder(
             itemCount: products.length,
             itemBuilder: (context, index) {
-              final item = products[index] as Map<String, dynamic>;
-final nombre = item['nombre'] ?? item['name'] ?? 'Sin nombre';
-final codigo = item['codigoBarras'] ?? item['codigo_barras'] ?? item['barcode'] ?? '';
-final precio = item['precioVenta'] ?? item['precio_venta'] ?? item['price'] ?? '';
+final item = products[index] as Map<String, dynamic>;
 
-              return ListTile(
-                title: Text(nombre.toString()),
-                subtitle: Text('Código: $codigo'),
-                trailing: Text('\$$precio'),
-              );
+final titulo = item['titulo'] ?? 'Sin título';
+final isbn = item['isbn'] ?? 'Sin ISBN';
+final anio = item['anioPublicacion'] ?? '';
+final stockDisp = item['stockDisponible'] ?? 0;
+final imageUrl = item['imageUrl']?.toString().trim() ?? '';
+
+final autorMap = item['autor'] as Map<String, dynamic>?;
+final categoriaMap = item['categoria'] as Map<String, dynamic>?;
+
+final autorNombre = autorMap?['nombre'] ?? 'Autor desconocido';
+final categoriaNombre = categoriaMap?['nombre'] ?? 'Sin categoría';
+
+Widget fallbackImage() {
+  return Container(
+    width: 56,
+    height: 56,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      color: Colors.grey.shade200,
+      borderRadius: BorderRadius.circular(8),
+    ),
+    child: const Icon(Icons.broken_image_outlined, color: Colors.grey),
+  );
+}
+
+return ListTile(
+  leading: ClipRRect(
+    borderRadius: BorderRadius.circular(8),
+    child: imageUrl.isEmpty
+        ? fallbackImage()
+        : Image.network(
+            imageUrl,
+            width: 56,
+            height: 56,
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) {
+              return fallbackImage();
+            },
+          ),
+  ),
+  title: Text(titulo.toString()),
+  subtitle: Text(
+    'Autor: $autorNombre · Categoría: $categoriaNombre\nISBN: $isbn · Año: $anio',
+  ),
+  isThreeLine: true,
+  trailing: Text('Stock: $stockDisp'),
+);
             },
           );
         },
