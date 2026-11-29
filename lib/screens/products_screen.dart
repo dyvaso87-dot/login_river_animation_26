@@ -243,7 +243,19 @@ class _ProductsScreenState extends State<ProductsScreen> {
             return const Center(child: Text('No hay productos registrados'));
           }
 
-
+          return GridView.builder(
+            padding: const EdgeInsets.all(12),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 12,
+              childAspectRatio: 0.72,
+            ),
+            itemCount: products.length,
+            itemBuilder: (context, index) => _buildBookCard(
+              context,
+              products[index] as Map<String, dynamic>,
+            ),
           );
         },
       ),
