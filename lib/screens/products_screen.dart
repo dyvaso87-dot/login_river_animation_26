@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:login_river_animation_26/screens/settings_screen.dart';
 import 'login_screen.dart';
 
 class ProductsScreen extends StatefulWidget {
@@ -12,7 +13,7 @@ class ProductsScreen extends StatefulWidget {
 }
 
 class _ProductsScreenState extends State<ProductsScreen> {
-  static const String baseUrl = 'http://localhost:8090';
+  static const String baseUrl = 'http://192.168.41.22:8090';
 
   final TextEditingController _searchController = TextEditingController();
 
@@ -642,6 +643,16 @@ class _ProductsScreenState extends State<ProductsScreen> {
               Navigator.of(context).pushAndRemoveUntil(
                 MaterialPageRoute(builder: (_) => const LoginScreen()),
                 (route) => false,
+              );
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.settings),
+            tooltip: 'Configuración',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const SettingsScreen()),
               );
             },
           ),
