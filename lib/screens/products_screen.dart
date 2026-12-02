@@ -13,7 +13,16 @@ class ProductsScreen extends StatefulWidget {
 }
 
 class _ProductsScreenState extends State<ProductsScreen> {
-  static const String baseUrl = 'http://192.168.41.22:8090';
+  String get baseUrl {
+  const env = String.fromEnvironment('htpp://localhost:8090');
+  if (env.isNotEmpty) return env;
+
+  final uri = Uri.base;
+  if (uri.port == 8090 || uri.host.endsWith('ngrok-free.dev')) {
+    return uri.origin;
+  }
+  return 'http://localhost:8090';
+}
 
   final TextEditingController _searchController = TextEditingController();
 

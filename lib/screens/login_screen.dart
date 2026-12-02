@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:rive/rive.dart';
+import 'package:flutter/foundation.dart';
 
 import 'products_screen.dart';
 import 'sing_up_screen.dart';
@@ -106,6 +107,56 @@ class _LoginScreenState extends State<LoginScreen> {
       );
     }
   }
+
+  Future<void> _signInWithMicrosoft() async {
+  if (_isGoogleLoading || _isLoading) return;
+
+  FocusScope.of(context).unfocus();
+  _typingDebounce?.cancel();
+  _isChecking?.change(false);
+  _isHandsUp?.change(false);
+
+  setState(() {
+    _isLoading = true;
+  });
+
+  try {
+    final microsoftProvider = MicrosoftAuthProvider();
+    // Opcional: si quieres restringir a un tenant específico de Microsoft Entra:
+    // microsoftProvider.setCustomParameters({'tenant': 'TU_TENANT_ID'});
+
+    if (kIsWeb) {
+      await FirebaseAuth.instance.signInWithPopup(microsoftProvider);
+    } else {
+      await FirebaseAuth.instance.signInWithProvider(microsoftProvider);
+    }
+
+    if (mounted) {
+      setState(() {
+        _isLoading = false;
+      });
+    }
+    _trigSuccess?.fire();
+    await Future.delayed(const Duration(milliseconds: 1200));
+
+    if (!mounted) return;
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (_) => const ProductsScreen()),
+    );
+  } catch (e) {
+    if (mounted) {
+      setState(() {
+        _isLoading = false;
+      });
+    }
+    _trigFail?.fire();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Error al iniciar sesión con Microsoft: $e')),
+    );
+  }
+}
 
   // 4.4 Dar acción al botón
   // 5.3 Convertir _onLogin en asíncrono (Future<void> ... async)
@@ -393,8 +444,23 @@ class _LoginScreenState extends State<LoginScreen> {
                           )
                         : const Icon(Icons.g_mobiledata, size: 28),
                     label: Text(
-                      _isGoogleLoading ? 'Conectando...' : 'Continuar con Google',
+                      _isGoogleLoading ? 'Connecting...' : 'Continue with Google',
                     ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    onPressed: (_isLoading || _isGoogleLoading) ? null : _signInWithMicrosoft,
+                    icon: const Icon(Icons.window, size: 22),
+                    label: const Text('Continue with Microsoft'),
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -404,7 +470,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Text("¿No tienes cuenta?"),
+                      const Text("Don't have acount?"),
                       TextButton(
                         onPressed: () {
                           Navigator.push(
